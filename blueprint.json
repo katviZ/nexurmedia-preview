@@ -1,0 +1,21 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/",
+  "preferredVersions": { "php": "8.0", "wp": "latest" },
+  "features": { "networking": true },
+  "login": false,
+  "steps": [
+    {
+      "step": "installTheme",
+      "themeZipFile": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/katviZ/nexurmedia-preview/main/nexurmedia-wp.zip"
+      },
+      "options": { "activate": true }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require_once '/wordpress/wp-load.php'; global $wp_rewrite; $wp_rewrite->set_permalink_structure('/%postname%/'); update_option('permalink_structure','/%postname%/'); $p=['Home'=>'page-templates/home.php','Features'=>'page-templates/features.php','Pricing'=>'page-templates/pricing.php','Solutions'=>'page-templates/solutions.php','How It Works'=>'page-templates/how-it-works.php','About'=>'page-templates/about.php','Team'=>'page-templates/team.php','Why NexurMedia'=>'page-templates/why-nexurmedia.php','Contact'=>'page-templates/contact.php']; $ids=[]; foreach($p as $t=>$tpl){ $id=wp_insert_post(['post_title'=>$t,'post_name'=>sanitize_title($t),'post_status'=>'publish','post_type'=>'page']); if($id && !is_wp_error($id)){ update_post_meta($id,'_wp_page_template',$tpl); $ids[$t]=$id; } } if(!empty($ids['Home'])){ update_option('show_on_front','page'); update_option('page_on_front',$ids['Home']); } $m=wp_create_nav_menu('Primary Menu'); if(!is_wp_error($m)){ foreach(['Features','Pricing','Solutions','How It Works','About','Contact'] as $t){ if(!empty($ids[$t])) wp_update_nav_menu_item($m,0,['menu-item-title'=>$t,'menu-item-object'=>'page','menu-item-object-id'=>$ids[$t],'menu-item-type'=>'post_type','menu-item-status'=>'publish']); } $loc=get_theme_mod('nav_menu_locations',[]); $loc['primary']=$m; set_theme_mod('nav_menu_locations',$loc); } update_option('blogname','NexurMedia'); update_option('blogdescription','AI-powered cinematic video effects'); $wp_rewrite->flush_rules(true); echo 'seeded'; ?>"
+    }
+  ]
+}
